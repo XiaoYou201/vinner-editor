@@ -1,0 +1,43 @@
+[package]
+name = "vinner-editor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "vinner-editor"
+path = "src/main.rs"
+
+[features]
+default = ["tree-sitter-curated"]
+gpui-fast = ["gpui-kit/gpui-fast"]
+tree-sitter-curated = [
+    "gpui-kit/tree-sitter",
+    "gpui-kit/tree-sitter-rust",
+    "gpui-kit/tree-sitter-python",
+    "gpui-kit/tree-sitter-go",
+    "gpui-kit/tree-sitter-javascript",
+    "gpui-kit/tree-sitter-typescript",
+    "gpui-kit/tree-sitter-yaml",
+    "gpui-kit/tree-sitter-toml",
+    "gpui-kit/tree-sitter-markdown",
+    "gpui-kit/tree-sitter-bash",
+    "gpui-kit/tree-sitter-c",
+    "gpui-kit/tree-sitter-cpp",
+]
+tree-sitter-python-only = ["gpui-kit/tree-sitter-python"]
+
+[dependencies]
+anyhow = "1"
+async-channel = "2"
+gpui-kit = { version = "=0.11.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+tracing = "0.1"
+tree-sitter = "0.26"
+tree-sitter-xml = "0.7"
+vinner-core = { path = "../core" }
+vinner-diff = { path = "../diff" }
+vinner-git = { path = "../git" }
+vinner-search = { path = "../search" }

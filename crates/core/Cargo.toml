@@ -1,0 +1,24 @@
+[package]
+name = "vinner-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "vinner_core"
+path = "src/lib.rs"
+
+[dependencies]
+chardetng = "1.0"
+dirs = "7"
+encoding_rs = "0.8"
+ignore = "0.4"
+memchr = "2"
+notify = "9"
+nucleo = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+thiserror = "2"
+toml = "1"
+tracing = "0.1"
