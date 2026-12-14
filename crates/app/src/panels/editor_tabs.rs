@@ -3609,9 +3609,11 @@ impl Render for EditorTabsPanel {
 
         for (ix, (tab, label)) in self.tabs.iter().zip(labels).enumerate() {
             let tab_id = tab.id.clone();
+            let selected = active_ix == Some(ix);
+            let icon_fallback = if selected { theme.foreground } else { muted };
             let (icon_el, is_dirty, is_deleted) = match &tab.kind {
                 TabKind::Document(doc) => (
-                    Icon::new(IconName::File),
+                    crate::file_icons::render_file_icon(&doc.path, px(15.), icon_fallback),
                     doc.dirty,
                     doc.deleted_on_disk,
                 ),
@@ -3619,12 +3621,14 @@ impl Render for EditorTabsPanel {
                     custom
                         .icon
                         .map(Icon::new)
-                        .unwrap_or_else(|| Icon::new(IconName::FileText)),
+                        .unwrap_or_else(|| Icon::new(IconName::FileText))
+                        .small()
+                        .text_color(icon_fallback)
+                        .into_any_element(),
                     false,
                     false,
                 ),
             };
-            let selected = active_ix == Some(ix);
             let git_color = match &tab.kind {
                 TabKind::Document(doc) => self.effective_git_status(doc).map(|s| s.color(cx)),
                 TabKind::Custom(_) => None,
@@ -3642,11 +3646,7 @@ impl Render for EditorTabsPanel {
                             this.context_menu_tab = Some(tab_id.clone());
                         });
                     })
-                    .prefix(
-                        icon_el
-                            .small()
-                            .text_color(if selected { theme.foreground } else { muted }),
-                    )
+                    .prefix(icon_el)
                     .child(
                         h_flex()
                             .items_center()

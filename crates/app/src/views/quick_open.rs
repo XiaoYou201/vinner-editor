@@ -536,9 +536,11 @@ impl Render for QuickOpenModal {
                                                                 .gap_2()
                                                                 .overflow_hidden()
                                                                 .child(
-                                                                    Icon::new(IconName::File)
-                                                                        .small()
-                                                                        .text_color(muted_fg),
+                                                                    crate::file_icons::render_file_icon(
+                                                                        std::path::Path::new(&hit.rel_path),
+                                                                        px(15.),
+                                                                        muted_fg,
+                                                                    ),
                                                                 )
                                                                 .child(
                                                                     div()

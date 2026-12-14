@@ -848,9 +848,11 @@ impl Render for SearchPanel {
                                                             .text_color(muted),
                                                         )
                                                         .child(
-                                                            Icon::new(IconName::File)
-                                                                .small()
-                                                                .text_color(primary),
+                                                            crate::file_icons::render_file_icon(
+                                                                std::path::Path::new(&fm.rel_path),
+                                                                px(15.),
+                                                                primary,
+                                                            ),
                                                         )
                                                         .child(
                                                             div()

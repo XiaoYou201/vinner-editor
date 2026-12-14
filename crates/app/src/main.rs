@@ -1,4 +1,5 @@
 mod actions;
+mod file_icons;
 mod git_state;
 mod ipc;
 mod panels;

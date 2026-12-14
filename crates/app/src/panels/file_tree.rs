@@ -931,17 +931,25 @@ impl Render for FileTreePanel {
                                             )
                                         })
                                         .when(!is_dir && !is_placeholder, |row| {
-                                            row.pl(px(16.)).child(
-                                                Icon::new(IconName::File)
+                                            let fallback_color = if let Some(color) = git_color {
+                                                color
+                                            } else if is_active {
+                                                primary
+                                            } else {
+                                                muted_fg
+                                            };
+                                            let icon_el = match &meta {
+                                                Some(m) => crate::file_icons::render_file_icon(
+                                                    &m.abs_path,
+                                                    px(15.),
+                                                    fallback_color,
+                                                ),
+                                                None => Icon::new(IconName::File)
                                                     .small()
-                                                    .text_color(if let Some(color) = git_color {
-                                                        color
-                                                    } else if is_active {
-                                                        primary
-                                                    } else {
-                                                        muted_fg
-                                                    }),
-                                            )
+                                                    .text_color(fallback_color)
+                                                    .into_any_element(),
+                                            };
+                                            row.pl(px(16.)).child(icon_el)
                                         })
                                         .child(div().flex_1().min_w_0().truncate().child(label))
                                         .when(is_symlink, |row| {

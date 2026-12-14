@@ -2584,8 +2584,8 @@ impl WorkspaceView {
                         h_flex()
                             .items_center()
                             .gap_2()
-                            .child(if single_file {
-                                Icon::new(IconName::File).text_color(muted).into_any_element()
+                            .child(if let Some(file) = &self.single_file {
+                                crate::file_icons::render_file_icon(file, px(16.), muted)
                             } else {
                                 div()
                                     .flex()

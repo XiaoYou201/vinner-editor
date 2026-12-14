@@ -7,8 +7,15 @@ pub const SUPPORTED_LANGUAGES: &[&str] = &[
     "rust",
     "python",
     "go",
+    "java",
+    "kotlin",
+    "scala",
     "javascript",
     "typescript",
+    "tsx",
+    "html",
+    "css",
+    "sql",
     "json",
     "yaml",
     "toml",
@@ -16,6 +23,11 @@ pub const SUPPORTED_LANGUAGES: &[&str] = &[
     "bash",
     "c",
     "cpp",
+    "ruby",
+    "php",
+    "lua",
+    "make",
+    "diff",
     "xml",
 ];
 
@@ -70,8 +82,14 @@ pub fn detect_language_from_shebang(first_line: &str) -> Option<&'static str> {
         Some("bash")
     } else if interp == "python" || interp.starts_with("python2") || interp.starts_with("python3") {
         Some("python")
-    } else if interp == "node" || interp == "nodejs" || interp == "deno" || interp == "bun" {
+    } else if interp == "node" || interp.starts_with("nodejs") || interp == "deno" || interp == "bun" {
         Some("javascript")
+    } else if interp == "ruby" || interp.starts_with("ruby2") || interp.starts_with("ruby3") {
+        Some("ruby")
+    } else if interp == "php" {
+        Some("php")
+    } else if interp == "lua" || interp == "luajit" {
+        Some("lua")
     } else {
         None
     }
@@ -117,8 +135,15 @@ fn match_filename(file_name: &str) -> Option<Option<&'static str>> {
         // YAML config dotfiles
         ".clang-format" | ".clang-tidy" | ".gemrc" => Some(Some("yaml")),
 
+        // Ruby project files without `.rb` extension
+        "Gemfile" | "Rakefile" | "Podfile" | "Fastfile" | "Appfile" | "Brewfile"
+        | "Vagrantfile" => Some(Some("ruby")),
+
+        // Makefiles
+        "Makefile" | "makefile" | "GNUmakefile" => Some(Some("make")),
+
         // Explicitly plain text: no dedicated grammar in SUPPORTED_LANGUAGES
-        "Makefile" | "makefile" | "GNUmakefile" | "Dockerfile" | "Containerfile" => Some(None),
+        "Dockerfile" | "Containerfile" => Some(None),
 
         _ => None,
     }
@@ -129,8 +154,15 @@ fn match_extension(ext: &str) -> Option<&'static str> {
         "rs" => Some("rust"),
         "py" | "pyi" | "pyw" | "py3" => Some("python"),
         "go" => Some("go"),
+        "java" => Some("java"),
+        "kt" | "kts" | "ktm" => Some("kotlin"),
+        "scala" | "sc" | "sbt" => Some("scala"),
         "js" | "mjs" | "cjs" | "jsx" => Some("javascript"),
-        "ts" | "mts" | "cts" | "tsx" => Some("typescript"),
+        "ts" | "mts" | "cts" => Some("typescript"),
+        "tsx" => Some("tsx"),
+        "html" | "htm" | "xhtml" => Some("html"),
+        "css" | "scss" => Some("css"),
+        "sql" | "ddl" | "dml" => Some("sql"),
         "json" | "jsonc" | "json5" | "geojson" | "ipynb" | "webmanifest" => Some("json"),
         "yaml" | "yml" => Some("yaml"),
         "toml" => Some("toml"),
@@ -139,6 +171,11 @@ fn match_extension(ext: &str) -> Option<&'static str> {
         "c" | "h" => Some("c"),
         "cpp" | "cc" | "cxx" | "c++" | "hpp" | "hh" | "hxx" | "h++" | "ipp" | "tpp" | "inl"
         | "cu" | "cuh" => Some("cpp"),
+        "rb" | "rake" | "gemspec" => Some("ruby"),
+        "php" | "phtml" => Some("php"),
+        "lua" => Some("lua"),
+        "mk" | "mak" => Some("make"),
+        "diff" | "patch" => Some("diff"),
         "xml" | "xsd" | "xsl" | "xslt" | "svg" | "plist" | "xaml" | "csproj" | "fsproj"
         | "vbproj" | "props" | "targets" | "resx" | "wsdl" | "xlf" | "xliff" | "rss" | "atom"
         | "kml" | "gpx" | "xib" | "storyboard" | "iml" | "pom" => Some("xml"),
@@ -158,11 +195,19 @@ mod tests {
             ("script.py", Some("python")),
             ("types.pyi", Some("python")),
             ("cmd/server.go", Some("go")),
+            ("Main.java", Some("java")),
+            ("App.kt", Some("kotlin")),
+            ("build.gradle.kts", Some("kotlin")),
+            ("Job.scala", Some("scala")),
+            ("build.sbt", Some("scala")),
             ("index.js", Some("javascript")),
             ("app.jsx", Some("javascript")),
             ("mod.mjs", Some("javascript")),
             ("index.ts", Some("typescript")),
-            ("App.tsx", Some("typescript")),
+            ("App.tsx", Some("tsx")),
+            ("index.html", Some("html")),
+            ("styles.css", Some("css")),
+            ("schema.sql", Some("sql")),
             ("config.json", Some("json")),
             ("tsconfig.jsonc", Some("json")),
             ("ci.yml", Some("yaml")),
@@ -177,13 +222,17 @@ mod tests {
             ("engine.cpp", Some("cpp")),
             ("engine.cc", Some("cpp")),
             ("engine.hpp", Some("cpp")),
+            ("app.rb", Some("ruby")),
+            ("index.php", Some("php")),
+            ("init.lua", Some("lua")),
+            ("rules.mk", Some("make")),
+            ("fix.patch", Some("diff")),
             ("pom.xml", Some("xml")),
             ("Info.plist", Some("xml")),
             ("icon.SVG", Some("xml")),
             ("App.csproj", Some("xml")),
             ("notes.txt", None),
             ("LICENSE", None),
-            ("styles.css", None),
         ];
 
         for (path, expected) in cases {
@@ -203,7 +252,8 @@ mod tests {
         assert_eq!(detect_language(Path::new("SConstruct")), Some("python"));
         assert_eq!(detect_language(Path::new(".eslintrc")), Some("json"));
         assert_eq!(detect_language(Path::new(".clang-format")), Some("yaml"));
-        assert_eq!(detect_language(Path::new("Makefile")), None);
+        assert_eq!(detect_language(Path::new("Gemfile")), Some("ruby"));
+        assert_eq!(detect_language(Path::new("Makefile")), Some("make"));
         assert_eq!(detect_language(Path::new("Dockerfile")), None);
     }
 
@@ -222,6 +272,10 @@ mod tests {
             Some("javascript")
         );
         assert_eq!(
+            detect_language_with_shebang(Path::new("rake_task"), Some("#!/usr/bin/env ruby")),
+            Some("ruby")
+        );
+        assert_eq!(
             detect_language_with_shebang(Path::new("plain"), Some("hello world")),
             None
         );
@@ -230,8 +284,10 @@ mod tests {
     #[test]
     fn every_returned_id_is_in_supported_languages() {
         let samples = [
-            "a.rs", "a.py", "a.go", "a.js", "a.ts", "a.json", "a.yaml", "a.toml", "a.md", "a.sh",
-            "a.c", "a.cpp", ".bashrc", "Cargo.lock",
+            "a.rs", "a.py", "a.go", "a.java", "a.kt", "a.scala", "a.js", "a.ts", "a.tsx",
+            "a.html", "a.css", "a.sql", "a.json", "a.yaml", "a.toml", "a.md", "a.sh", "a.c",
+            "a.cpp", "a.rb", "a.php", "a.lua", "Makefile", "a.diff", "a.xml", ".bashrc",
+            "Cargo.lock",
         ];
         for s in samples {
             let lang = detect_language(Path::new(s)).unwrap();

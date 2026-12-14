@@ -12,7 +12,8 @@
 - **轻量多标签与多窗口**：支持文件夹项目窗口、单文件轻量窗口及单实例 IPC 复用（从 Finder 或命令行打开路径时自动路由到已有实例）。
 - **懒加载文件树**：按目录展开懒加载，遵守 `.gitignore`，自然排序，实时监听工作区与 `.git` 元数据变更（FSEvents + 200ms 合并防抖）。
 - **安全 I/O**：原子写入（临时文件 + `sync_all` + rename）并保留文件权限、BOM 与换行符风格（LF / CRLF / Mixed）；支持空闲自动保存与外部修改冲突检测。
-- **精选语法高亮**：内置 13 种常用 tree-sitter 语法（Rust、Python、Go、JavaScript、TypeScript、JSON、YAML、TOML、Markdown、Bash/Shell、C、C++、XML），支持 shebang 与常见 dotfiles 识别，不打包臃肿的全量语言包。
+- **精选语法高亮**：内置 25 种常用 tree-sitter 语法（Rust、Python、Go、Java、Kotlin、Scala、JavaScript、TypeScript、TSX、HTML、CSS、SQL、JSON、YAML、TOML、Markdown、Bash/Shell、C、C++、Ruby、PHP、Lua、Makefile、Diff、XML），支持 shebang 与常见 dotfiles 识别，不打包臃肿的全量语言包。
+- **文件类型彩色图标**：文件树、标签页、单文件标题栏、Quick Open 与全局搜索结果均内置 30+ 种常见后缀的纯矢量彩色图标（Python、Java、Rust、Go、JS/TS/React、Kotlin、Scala、SQL、Markdown、JSON/YAML/TOML、Shell、Docker、Git 等），一眼区分文件类型。
 
 ### Markdown 原生解析与预览
 - 单标签内支持 **Source / Split / Preview** 三态切换（标签栏右侧与单文件标题栏右侧均有按钮，或使用 `⇧⌘V` / `⌘K V`）。
